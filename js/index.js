@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Aplicación inicializada correctamente.");
 
     const contenedorTareas = document.querySelector("#lista-tareas");
+    const contenedorSecciones = document.querySelector(".barra-secciones");
 
     function reordenarTareas() {
         if (!contenedorTareas) return;
@@ -76,6 +77,9 @@ document.addEventListener("DOMContentLoaded", () => {
     taskManager.load();
     if (taskManager.tasks.length > 0 && contenedorTareas) {
         taskManager.render(contenedorTareas);
+    }
+    if (contenedorSecciones) {
+        taskManager.renderSections(contenedorSecciones);
     }
     vincularCheckboxes();
 
@@ -183,6 +187,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (alertSeccionError) {
                     alertSeccionError.classList.add("d-none");
                 }
+
+                taskManager.addSection(nombreSeccion);
+                taskManager.save();
+                taskManager.renderSections(contenedorSecciones);
+                console.log(taskManager.sections);
+
                 console.log("Resultado: ¡Sección válida creada con éxito!");
                 seccionForm.reset();
 

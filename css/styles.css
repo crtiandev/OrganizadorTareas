@@ -11,14 +11,13 @@
     --gris-texto-secundario: #9ca3af;
 }
 
-/* Fondo de la aplicación */
 body {
     background-color: var(--bg-oscuro);
     color: #ffffff;
     font-family: 'Inter', sans-serif;
+    height: 100dvh;
 }
 
-/* Aplicación de JetBrains Mono a títulos, subtítulos y botones */
 h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-naranja, .btn-seccion-amarilla {
     font-family: 'JetBrains Mono', monospace;
 }
@@ -30,7 +29,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     letter-spacing: 1px;
 }
 
-/* Botones de sección naranjas */
 .btn-seccion-naranja {
     background-color: var(--naranja-wireframe);
     color: #ffffff;
@@ -45,7 +43,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     color: #ffffff;
 }
 
-/* Botón amarillo activo */
 .btn-seccion-amarilla {
     background-color: var(--amarillo-wireframe);
     color: var(--bg-oscuro);
@@ -60,19 +57,16 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     color: var(--bg-oscuro);
 }
 
-/* Pastillas de tareas (Gris oscuro azulado) */
 .listaTareas {
     background-color: var(--gris-pastilla);
     border: 2px solid transparent;
     border-radius: 50rem;
 }
 
-/* Borde azul brillante de la tarea seleccionada */
 .listaTareas.activa-azul {
     border-color: var(--azul-borde);
 }
 
-/* Títulos y descripciones dentro de las tareas */
 .tarea-titulo {
     font-weight: 700;
     font-size: 0.95rem;
@@ -85,7 +79,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     color: var(--gris-texto-secundario);
 }
 
-/* Checkbox personalizado */
 .checkbox-wireframe {
     background-color: var(--gris-checkbox);
     border: 1px solid #4b5563;
@@ -98,7 +91,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     border-color: var(--amarillo-wireframe);
 }
 
-/* Sección de Total Completado */
 .total-completado-label {
     color: var(--amarillo-wireframe);
     font-size: 0.85rem;
@@ -122,7 +114,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     background-color: var(--amarillo-wireframe);
 }
 
-/* Botón flotante (+) */
 .btn-flotante {
     background-color: var(--amarillo-wireframe);
     color: var(--bg-oscuro);
@@ -137,14 +128,12 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     color: var(--bg-oscuro);
 }
 
-/* Fecha de entrega */
 .tarea-fecha {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.75rem;
     color: var(--gris-texto-secundario);
 }
 
-/* Estilos de etiquetas de estado */
 .estado-etiqueta {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
@@ -190,4 +179,73 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     border-radius: 999px;
     padding: 0.25rem 0.85rem;
     background-color: #ff6600;
-} 
+}
+
+#lista-tareas {
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amarillo-wireframe) rgba(255, 255, 255, 0.08);
+}
+
+#lista-tareas::-webkit-scrollbar {
+    width: 5px;
+}
+
+#lista-tareas::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+
+#lista-tareas::-webkit-scrollbar-thumb {
+    background: var(--amarillo-wireframe);
+    border-radius: 999px;
+}
+
+.barra-secciones {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amarillo-wireframe, #ffcc00) var(--bg-oscuro);
+}
+
+.barra-secciones::-webkit-scrollbar {
+    height: 5px;
+}
+
+.barra-secciones::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+
+.barra-secciones::-webkit-scrollbar-thumb {
+    background: var(--amarillo-wireframe, #ffcc00);
+    border-radius: 999px;
+}
+
+.barra-secciones::-webkit-scrollbar-thumb:hover {
+    filter: brightness(1.12);
+}
+
+#lista-tareas {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--naranja-wireframe, #ffcc00) var(--bg-oscuro);
+}
+
+#lista-tareas::-webkit-scrollbar {
+    width: 5px;
+}
+
+#lista-tareas::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+
+#lista-tareas::-webkit-scrollbar-thumb {
+    background: var(--amarillo-wireframe, #ffcc00);
+    border-radius: 999px;
+}
+
+#lista-tareas::-webkit-scrollbar-thumb:hover {
+    filter: brightness(1.12);
+}
