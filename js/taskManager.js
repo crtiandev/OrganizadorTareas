@@ -31,6 +31,16 @@ class TaskManager {
         this.tasks = newTasks;
     }
 
+    getTaskById(taskId) {
+        let foundTask;
+        for (let task of this.tasks) {
+            if (task.id === taskId) {
+                foundTask = task;
+            }
+        }
+        return foundTask;
+    }
+
     addSection(name) {
         const exists = this.sections.some(
             (section) => section.name.toLowerCase() === name.toLowerCase()
@@ -73,7 +83,7 @@ class TaskManager {
     }
 
     createTaskHtml(task) {
-        const esCompletada = task.status === 'COMPLETADO';
+        const esCompletada = task.status === 'COMPLETADO' || task.status === 'DONE';
         const textoEstado = esCompletada ? 'Completado' : 'Por hacer';
         const claseEstado = esCompletada ? 'estado-completado' : 'estado-pendiente';
         const claseTarjeta = esCompletada ? 'tarea-completada' : 'activa-azul';

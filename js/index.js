@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const titulo = tarjeta.querySelector(".tarea-titulo");
         const etiqueta = tarjeta.querySelector(".estado-etiqueta");
         const taskId = Number(tarjeta.dataset.taskId);
-        const tareaEnLista = taskManager.tasks.find((t) => t.id === taskId);
+        const tareaEnLista = taskManager.getTaskById(taskId);
 
         if (checkbox.checked) {
             tarjeta.classList.remove("activa-azul");
@@ -85,6 +85,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (contenedorTareas) {
         contenedorTareas.addEventListener("click", (event) => {
+            if (event.target.classList.contains("done-button")) {
+                const parentTask = event.target.closest(".listaTareas");
+                if (!parentTask) return;
+                const taskId = Number(parentTask.dataset.taskId);
+                const task = taskManager.getTaskById(taskId);
+
+                if (task) {
+                    task.status = "COMPLETADO";
+                    taskManager.save();
+                    taskManager.render(contenedorTareas);
+                    vincularCheckboxes();
+                }
+            }
+
             if (event.target.classList.contains("delete-button")) {
                 const parentTask = event.target.closest(".listaTareas");
                 if (!parentTask) return;
