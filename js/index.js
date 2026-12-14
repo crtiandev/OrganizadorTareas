@@ -5,6 +5,77 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const contenedorTareas = document.querySelector("#lista-tareas");
     const contenedorSecciones = document.querySelector(".barra-secciones");
+    const vistaPomodoro = document.querySelector("#vista-pomodoro");
+    const btnTareas = document.querySelector("#btn-tareas");
+    const btnPomodoro = document.querySelector("#btn-pomodoro");
+    const btnVolverTareas = document.querySelector("#btn-volver-tareas");
+    const btnFlotante = document.querySelector(".btn-flotante");
+    const barraRelleno = document.querySelector(".barra-relleno");
+    const etiquetaTotalCompletado = document.querySelector(".total-completado-label");
+
+    function mostrarVistaPomodoro() {
+        if (contenedorSecciones) contenedorSecciones.classList.add("d-none");
+        if (contenedorTareas) contenedorTareas.classList.add("d-none");
+        if (btnFlotante) btnFlotante.classList.add("d-none");
+        if (vistaPomodoro) vistaPomodoro.classList.remove("d-none");
+
+        if (btnPomodoro) {
+            btnPomodoro.classList.remove("btn-seccion-naranja");
+            btnPomodoro.classList.add("btn-seccion-amarilla");
+        }
+        if (btnTareas) {
+            btnTareas.classList.remove("btn-seccion-amarilla");
+            btnTareas.classList.add("btn-seccion-naranja");
+        }
+    }
+
+    function mostrarVistaTareas() {
+        if (vistaPomodoro) vistaPomodoro.classList.add("d-none");
+        if (contenedorSecciones) contenedorSecciones.classList.remove("d-none");
+        if (contenedorTareas) contenedorTareas.classList.remove("d-none");
+        if (btnFlotante) btnFlotante.classList.remove("d-none");
+
+        if (btnTareas) {
+            btnTareas.classList.remove("btn-seccion-naranja");
+            btnTareas.classList.add("btn-seccion-amarilla");
+        }
+        if (btnPomodoro) {
+            btnPomodoro.classList.remove("btn-seccion-amarilla");
+            btnPomodoro.classList.add("btn-seccion-naranja");
+        }
+
+        refrescarVista();
+    }
+
+    if (btnPomodoro) {
+        btnPomodoro.addEventListener("click", mostrarVistaPomodoro);
+    }
+    if (btnTareas) {
+        btnTareas.addEventListener("click", mostrarVistaTareas);
+    }
+    if (btnVolverTareas) {
+        btnVolverTareas.addEventListener("click", mostrarVistaTareas);
+    }
+
+    function actualizarBarraProgreso() {
+        if (!barraRelleno) return;
+
+        const totalTareas = taskManager.tasks.length;
+        const tareasCompletadas = taskManager.tasks.filter(
+            (task) => task.status === "COMPLETADO" || task.status === "DONE"
+        ).length;
+
+        const porcentaje = totalTareas === 0
+            ? 0
+            : Math.round((tareasCompletadas / totalTareas) * 100);
+
+        barraRelleno.style.width = `${porcentaje}%`;
+        barraRelleno.setAttribute("aria-valuenow", String(porcentaje));
+
+        if (etiquetaTotalCompletado) {
+            etiquetaTotalCompletado.textContent = `TOTAL COMPLETADO · ${porcentaje}% (${tareasCompletadas}/${totalTareas})`;
+        }
+    }
 
     function reordenarTareas() {
         if (!contenedorTareas) return;
@@ -58,6 +129,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        actualizarBarraProgreso();
+
         if (debeReordenar) {
             reordenarTareas();
         }
@@ -72,6 +145,15 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
         reordenarTareas();
+        actualizarBarraProgreso();
+    }
+
+    function refrescarVista() {
+        if (contenedorTareas) {
+            taskManager.render(contenedorTareas);
+        }
+        vincularCheckboxes();
+        actualizarBarraProgreso();
     }
 
     taskManager.load();
@@ -79,9 +161,10 @@ document.addEventListener("DOMContentLoaded", () => {
         taskManager.render(contenedorTareas);
     }
     if (contenedorSecciones) {
-        taskManager.renderSections(contenedorSecciones);
+        taskManager.renderSections(contenedorSecciones, refrescarVista);
     }
     vincularCheckboxes();
+    actualizarBarraProgreso();
 
     if (contenedorTareas) {
         contenedorTareas.addEventListener("click", (event) => {
@@ -96,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     taskManager.save();
                     taskManager.render(contenedorTareas);
                     vincularCheckboxes();
+                    actualizarBarraProgreso();
                 }
             }
 
@@ -108,6 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 taskManager.save();
                 taskManager.render(contenedorTareas);
                 vincularCheckboxes();
+                actualizarBarraProgreso();
             }
         });
     }
@@ -166,6 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 taskManager.save();
                 taskManager.render(contenedorTareas);
                 vincularCheckboxes();
+                actualizarBarraProgreso();
                 console.log(taskManager.tasks);
 
                 console.log("Resultado: ¡Formulario de tarea válido!");
@@ -204,7 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 taskManager.addSection(nombreSeccion);
                 taskManager.save();
-                taskManager.renderSections(contenedorSecciones);
+                taskManager.renderSections(contenedorSecciones, refrescarVista);
                 console.log(taskManager.sections);
 
                 console.log("Resultado: ¡Sección válida creada con éxito!");

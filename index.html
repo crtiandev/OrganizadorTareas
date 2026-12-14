@@ -57,12 +57,22 @@
             <!-- Tareas -->
         </div>
 
+        <div id="vista-pomodoro"
+            class="d-none text-center my-auto py-5 flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+            <h2 class="titulo-principal mb-3">EN CONSTRUCCIÓN</h2>
+            <p class="tarea-descripcion mb-4">Estará disponible muy pronto.</p>
+            <button type="button" id="btn-volver-tareas" class="btn btn-seccion-amarilla px-4 py-2 rounded-pill">
+                Volver a Tareas
+            </button>
+        </div>
+
 
         <div class="mt-2 px-2 flex-shrink-0">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="total-completado-label">TOTAL COMPLETADO</span>
-                <div class="circulo-progreso"></div>
             </div>
+
+
             <div class="progress barra-progreso">
                 <div class="progress-bar barra-relleno" role="progressbar" style="width: 50%;" aria-valuenow="50"
                     aria-valuemin="0" aria-valuemax="100"></div>
@@ -71,9 +81,9 @@
 
 
         <div class="d-flex justify-content-center gap-3 mt-3 flex-shrink-0">
-            <a href="index.html" class="btn btn-seccion-amarilla px-4 py-2 text-decoration-none">Tareas</a>
-            <a href="pomodoro.html"
-                class="btn btn-seccion-naranja px-4 py-2 text-decoration-none text-white">Pomodoro</a>
+            <button type="button" id="btn-tareas" class="btn btn-seccion-amarilla px-4 py-2">Tareas</button>
+            <button type="button" id="btn-pomodoro"
+                class="btn btn-seccion-naranja px-4 py-2 text-white">Pomodoro</button>
         </div>
 
     </main>

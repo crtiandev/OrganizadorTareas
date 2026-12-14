@@ -10,14 +10,21 @@ class TaskManager {
         ];
     }
 
-    addTask(name, description, dueDate, status) {
+    getActiveSection() {
+        const active = this.sections.find((section) => section.active);
+        return active ? active.name : 'Todas';
+    }
+
+    addTask(name, description, dueDate, status, section = null) {
         this.currentId++;
+        const activeSection = section || this.getActiveSection();
         this.tasks.push({
             id: this.currentId,
             name: name,
             description: description,
             dueDate: dueDate,
-            status: 'PORHACER'
+            status: 'PORHACER',
+            section: activeSection
         });
     }
 
@@ -50,6 +57,20 @@ class TaskManager {
                 name: name,
                 active: false
             });
+        }
+    }
+
+    deleteSection(sectionName) {
+        const wasActive = this.sections.some(
+            (section) => section.name === sectionName && section.active
+        );
+
+        this.sections = this.sections.filter(
+            (section) => section.name !== sectionName
+        );
+
+        if (wasActive && this.sections.length > 0) {
+            this.sections[0].active = true;
         }
     }
 
@@ -107,14 +128,21 @@ class TaskManager {
 
     render(container) {
         if (!container) return;
+        const activeSection = this.getActiveSection();
+        const tasksToShow = activeSection.toLowerCase() === 'todas'
+            ? this.tasks
+            : this.tasks.filter(
+                (task) => (task.section || 'Todas').toLowerCase() === activeSection.toLowerCase()
+            );
+
         const tasksHtmlList = [];
-        for (let task of this.tasks) {
+        for (let task of tasksToShow) {
             tasksHtmlList.push(this.createTaskHtml(task));
         }
         container.innerHTML = tasksHtmlList.join('');
     }
 
-    renderSections(container) {
+    renderSections(container, onSectionChange = null) {
         if (!container) return;
         const btnNuevaSeccion = container.querySelector('[data-bs-target="#modalSeccion"]');
         container.innerHTML = '';
@@ -124,6 +152,9 @@ class TaskManager {
         }
 
         for (let section of this.sections) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'd-inline-flex align-items-center gap-1 flex-shrink-0';
+
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = section.name;
@@ -134,10 +165,31 @@ class TaskManager {
             button.addEventListener('click', () => {
                 this.setActiveSection(section.name);
                 this.save();
-                this.renderSections(container);
+                this.renderSections(container, onSectionChange);
+                if (typeof onSectionChange === 'function') {
+                    onSectionChange();
+                }
             });
 
-            container.appendChild(button);
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.textContent = '×';
+            deleteBtn.className = 'btn btn-danger btn-sm rounded-circle px-2 py-1 text-nowrap flex-shrink-0';
+            deleteBtn.setAttribute('aria-label', `Eliminar sección ${section.name}`);
+
+            deleteBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.deleteSection(section.name);
+                this.save();
+                this.renderSections(container, onSectionChange);
+                if (typeof onSectionChange === 'function') {
+                    onSectionChange();
+                }
+            });
+
+            wrapper.appendChild(button);
+            wrapper.appendChild(deleteBtn);
+            container.appendChild(wrapper);
         }
     }
 }
