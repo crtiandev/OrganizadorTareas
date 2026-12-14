@@ -15,7 +15,13 @@ class TaskManager {
         return active ? active.name : 'Todas';
     }
 
-    addTask(name, description, dueDate, status, section = null) {
+    normalizarEstado(status) {
+        if (!status) return 'PORHACER';
+        const limpio = status.toString().trim().toUpperCase();
+        return limpio === 'COMPLETADO' || limpio === 'DONE' ? 'COMPLETADO' : 'PORHACER';
+    }
+
+    addTask(name, description, dueDate, status = 'PORHACER', section = null) {
         this.currentId++;
         const activeSection = section || this.getActiveSection();
         this.tasks.push({
@@ -23,9 +29,19 @@ class TaskManager {
             name: name,
             description: description,
             dueDate: dueDate,
-            status: 'PORHACER',
+            status: this.normalizarEstado(status),
             section: activeSection
         });
+    }
+
+    updateTask(taskId, name, description, dueDate, status) {
+        const task = this.getTaskById(taskId);
+        if (!task) return;
+
+        task.name = name;
+        task.description = description;
+        task.dueDate = dueDate;
+        task.status = this.normalizarEstado(status);
     }
 
     deleteTask(taskId) {
@@ -119,6 +135,7 @@ class TaskManager {
                 <div class="d-flex align-items-center gap-3 px-2">
                     <span class="estado-etiqueta ${claseEstado}">${textoEstado}</span>
                     <span class="tarea-fecha">${task.dueDate}</span>
+                    <button type="button" class="edit-button btn btn-warning btn-sm text-dark">Editar</button>
                     <button type="button" class="delete-button btn btn-danger btn-sm">Eliminar</button>
                     <input type="checkbox" class="form-check-input checkbox-wireframe" ${checkedAttr}>
                 </div>

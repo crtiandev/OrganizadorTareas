@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const barraRelleno = document.querySelector(".barra-relleno");
     const etiquetaTotalCompletado = document.querySelector(".total-completado-label");
 
+    let tareaEnEdicionId = null;
+
     function mostrarVistaPomodoro() {
         if (contenedorSecciones) contenedorSecciones.classList.add("d-none");
         if (contenedorTareas) contenedorTareas.classList.add("d-none");
@@ -166,6 +168,11 @@ document.addEventListener("DOMContentLoaded", () => {
     vincularCheckboxes();
     actualizarBarraProgreso();
 
+    const taskForm = document.querySelector("#taskForm");
+    const alertError = document.querySelector("#alertError");
+    const modalTareaEl = document.querySelector("#modalTarea");
+    const modalTareaLabel = document.querySelector("#modalTareaLabel");
+
     if (contenedorTareas) {
         contenedorTareas.addEventListener("click", (event) => {
             if (event.target.classList.contains("done-button")) {
@@ -177,9 +184,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (task) {
                     task.status = "COMPLETADO";
                     taskManager.save();
-                    taskManager.render(contenedorTareas);
-                    vincularCheckboxes();
-                    actualizarBarraProgreso();
+                    refrescarVista();
+                }
+            }
+
+            if (event.target.classList.contains("edit-button")) {
+                const parentTask = event.target.closest(".listaTareas");
+                if (!parentTask) return;
+                const taskId = Number(parentTask.dataset.taskId);
+                const task = taskManager.getTaskById(taskId);
+                if (!task) return;
+
+                tareaEnEdicionId = taskId;
+
+                const newTaskNameInput = document.querySelector("#newTaskNameInput");
+                const newTaskDescriptionInput = document.querySelector("#newTaskDescriptionInput");
+                const newTaskDateInput = document.querySelector("#newTaskDateInput");
+                const newTaskStatusInput = document.querySelector("#newTaskStatusInput");
+
+                if (newTaskNameInput) newTaskNameInput.value = task.name || "";
+                if (newTaskDescriptionInput) newTaskDescriptionInput.value = task.description || "";
+                if (newTaskDateInput) newTaskDateInput.value = task.dueDate || "";
+                if (newTaskStatusInput) {
+                    newTaskStatusInput.value =
+                        task.status === "COMPLETADO" || task.status === "DONE"
+                            ? "Completado"
+                            : "Por hacer";
+                }
+
+                if (modalTareaLabel) {
+                    modalTareaLabel.textContent = "EDITAR TAREA";
+                }
+                if (alertError) {
+                    alertError.classList.add("d-none");
+                }
+
+                if (modalTareaEl) {
+                    const modalInstance = bootstrap.Modal.getInstance(modalTareaEl) || new bootstrap.Modal(modalTareaEl);
+                    modalInstance.show();
                 }
             }
 
@@ -188,11 +230,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!parentTask) return;
                 const taskId = Number(parentTask.dataset.taskId);
 
+                if (tareaEnEdicionId === taskId) {
+                    tareaEnEdicionId = null;
+                }
+
                 taskManager.deleteTask(taskId);
                 taskManager.save();
-                taskManager.render(contenedorTareas);
-                vincularCheckboxes();
-                actualizarBarraProgreso();
+                refrescarVista();
+            }
+        });
+    }
+
+    if (modalTareaEl) {
+        modalTareaEl.addEventListener("hidden.bs.modal", () => {
+            tareaEnEdicionId = null;
+            if (taskForm) taskForm.reset();
+            if (alertError) alertError.classList.add("d-none");
+            if (modalTareaLabel) {
+                modalTareaLabel.textContent = "¿QUÉ TAREA DESEAS AGREGAR?";
             }
         });
     }
@@ -206,10 +261,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return true;
     }
-
-    const taskForm = document.querySelector("#taskForm");
-    const alertError = document.querySelector("#alertError");
-    const modalTareaEl = document.querySelector("#modalTarea");
 
     if (taskForm) {
         taskForm.addEventListener("submit", (event) => {
@@ -242,20 +293,31 @@ document.addEventListener("DOMContentLoaded", () => {
                     alertError.classList.add("d-none");
                 }
 
-                taskManager.addTask(
-                    formData.name,
-                    formData.description,
-                    formData.date,
-                    formData.status
-                );
+                if (tareaEnEdicionId !== null) {
+                    taskManager.updateTask(
+                        tareaEnEdicionId,
+                        formData.name,
+                        formData.description,
+                        formData.date,
+                        formData.status
+                    );
+                    console.log("Resultado: ¡Tarea actualizada con éxito!");
+                } else {
+                    taskManager.addTask(
+                        formData.name,
+                        formData.description,
+                        formData.date,
+                        formData.status
+                    );
+                    console.log("Resultado: ¡Formulario de tarea válido!");
+                }
+
                 taskManager.save();
-                taskManager.render(contenedorTareas);
-                vincularCheckboxes();
-                actualizarBarraProgreso();
+                refrescarVista();
                 console.log(taskManager.tasks);
 
-                console.log("Resultado: ¡Formulario de tarea válido!");
                 taskForm.reset();
+                tareaEnEdicionId = null;
 
                 if (modalTareaEl) {
                     const modalInstance = bootstrap.Modal.getInstance(modalTareaEl) || new bootstrap.Modal(modalTareaEl);

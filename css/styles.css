@@ -169,18 +169,6 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
     border-color: var(--naranja-hover);
 }
 
-.delete-button {
-    border-radius: 999px;
-    padding: 0.25rem 0.85rem;
-    background-color: #e6b800;
-}
-
-.delete-button:hover {
-    border-radius: 999px;
-    padding: 0.25rem 0.85rem;
-    background-color: #ff6600;
-}
-
 #lista-tareas {
     min-height: 0;
     scrollbar-width: thin;
@@ -248,4 +236,27 @@ h1, .titulo-principal, .tarea-titulo, .total-completado-label, .btn-seccion-nara
 
 #lista-tareas::-webkit-scrollbar-thumb:hover {
     filter: brightness(1.12);
+}
+
+.listaTareas .edit-button, .delete-button {
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 600;
+    border-color: #e65c00;
+    background-color: #ffcc00;
+    color: #000000 !important;
+}
+
+
+.edit-button:hover {
+    border-radius: 999px;
+    padding: 0.25rem 0.85rem;
+    background-color: #ff6600;
+}
+
+
+.delete-button:hover {
+    border-radius: 999px;
+    padding: 0.25rem 0.85rem;
+    background-color: #ff6600;
 }
